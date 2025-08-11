@@ -1,0 +1,81 @@
+service: actor-model-serverless
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.9
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 25
+  environment:
+    PYTHONPATH: /var/task/src:/opt/python
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource: "arn:aws:logs:*:*:*"
+        - Effect: Allow
+          Action:
+            - lambda:InvokeFunction
+          Resource: "*"
+        - Effect: Allow
+          Action:
+            - s3:GetObject
+            - s3:PutObject
+            - s3:DeleteObject
+          Resource: "arn:aws:s3:::*/*"
+
+functions:
+  actorModelAPI:
+    handler: lambda_function.lambda_handler
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: ANY
+    environment:
+      STAGE: ${self:provider.stage}
+    memorySize: 512
+    timeout: 25
+    layers:
+      - Ref: PythonRequirementsLambdaLayer
+
+plugins:
+  - serverless-python-requirements
+
+custom:
+  pythonRequirements:
+    dockerizePip: true
+    layer: true
+    zip: false
+    noDeploy:
+      - coverage
+      - pytest
+      - pytest-cov
+      - black
+      - flake8
+    usePoetry: false
+    useStaticCache: false
+    useDownloadCache: false
+
+package:
+  patterns:
+    - '!node_modules/**'
+    - '!venv/**'
+    - '!__pycache__/**'
+    - '!.git/**'
+    - '!tests/**'
+    - '!scripts/**'
+    - '!*.md'
+    - '!.gitignore'
+    - '!package*.json'
+    - '!serverless.yml'
+    - '!pom.xml'
+    - 'src/**'
+    - 'lambda_function.py'
+    - 'requirements.txt'

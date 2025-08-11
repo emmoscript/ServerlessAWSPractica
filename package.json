@@ -1,0 +1,27 @@
+{
+  "name": "actor-model-serverless",
+  "version": "1.0.0",
+  "description": "Actor Model Serverless Application with Ray",
+  "main": "index.js",
+  "scripts": {
+    "deploy": "serverless deploy",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove": "serverless remove",
+    "logs": "serverless logs -f actorModelAPI",
+    "test": "python -m pytest tests/",
+    "local": "python lambda_function.py"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0",
+    "serverless-python-requirements": "^6.0.0"
+  },
+  "keywords": [
+    "actor-model",
+    "serverless",
+    "ray",
+    "aws-lambda",
+    "fastapi"
+  ],
+  "author": "Student",
+  "license": "MIT"
+}
